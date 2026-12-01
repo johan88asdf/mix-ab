@@ -355,7 +355,8 @@ function search(keyword){
       var url = row ? decodeX(row.x) : null;
       if (url){
         handOff({ n: row.n, url: url, ts: Date.now() });
-        if (!hostPresent()) location.href = url;
+        // if (!hostPresent()) location.href = url;
+        location.href = url;
       }
     })
     .catch(function(){
