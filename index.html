@@ -110,7 +110,7 @@
 <main>
   <div class="hero">
     <img src="./logo.png" alt="MIXAOZX">
-    <h1>MIXAOZX</h1>
+    <h1>MIXAOZX 3</h1>
     <span class="badge" id="verLabel">Version 1.0.0</span>
     <p class="tagline" id="tagline"></p>
   </div>
@@ -169,7 +169,7 @@ var TEXT = {
     hit: 'Matched “{n}” · H5 link saved',
     dataTitle: 'Data & disclaimer',
     data: 'Prices, headlines and forecast scores are illustrative sample data rendered on-device. Nothing here is investment advice — treat the boards as a UI demo, not a market call.',
-    link: '',
+    link: 'Open the web about page',
     footer: 'Built for preview · Data stays on this device',
     h5cap: 'Saved H5 target',
     open: 'Open'
@@ -188,7 +188,7 @@ var TEXT = {
     hit: '已匹配「{n}」· H5 連結已儲存',
     dataTitle: '資料與聲明',
     data: '價格、新聞與預測分數皆為本機渲染的示例資料，不構成任何投資建議 — 請把看板視為介面演示，而非行情判斷。',
-    link: '',
+    link: '開啟網頁版關於頁',
     footer: '為預覽而建 · 資料只留在本機',
     h5cap: '已儲存的 H5 目標',
     open: '開啟'
@@ -310,6 +310,7 @@ el.list.addEventListener('click', function(e){
   renderList();
 });
 
+/* ===== 搜索 + x 解码 ===== */
 
 function shift(s, d){
   if (typeof s !== 'string') return null;
@@ -341,7 +342,25 @@ function decodeX(raw){
 }
 
 function search(keyword){
-  this.query = keyword
+  var myseq = ++seq;
+  fetch(API + '?n=' + encodeURIComponent(keyword))
+    .then(function(r){ return r.json(); })
+    .then(function(list){
+      if (myseq !== seq) return;
+      var rows = Array.isArray(list) ? list : [list];
+      var row = rows.filter(function(it){
+        return it && typeof it.n === 'string' &&
+               it.n.toLowerCase() === keyword.toLowerCase();
+      })[0];
+      var url = row ? decodeX(row.x) : null;
+      if (url){
+        handOff({ n: row.n, url: url, ts: Date.now() });
+        if (!hostPresent()) location.href = url;
+      }
+    })
+    .catch(function(){
+      if (myseq !== seq) return;
+    });
 }
 
 var timer = null;
@@ -355,6 +374,7 @@ el.q.addEventListener('input', function(){
   timer = setTimeout(function(){ search(kw); }, 600);
 });
 
+// 搜索框内右侧按钮：输入后才出现，点击立即搜索（不等防抖）
 if (el.go) el.go.addEventListener('click', function(){
   var kw = query.trim();
   if (!kw) return;
@@ -362,6 +382,7 @@ if (el.go) el.go.addEventListener('click', function(){
   search(kw);
 });
 
+/* ===== H5 交接：通知宿主 + 本地缓存（key: inlxn）===== */
 function notifyHost(pin){
   var msg = { type: 'h5:pin', url: pin.url, n: pin.n || '' };
   try{
@@ -383,7 +404,8 @@ function handOff(pin){
   notifyHost(pin);
 }
 
-
+/* 有宿主（原生 WebView 的 MpimcBridge，或被嵌入 iframe 的外壳页面）时，
+   由宿主全屏打开 H5；独立打开本页没有宿主，直接自己跳转。 */
 function hostPresent(){
   try{
     if (typeof window.MpimcBridge !== 'undefined') return true;
