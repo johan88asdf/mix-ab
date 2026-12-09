@@ -382,22 +382,16 @@ function search(keyword){
     });
 }
 
-var timer = null;
 el.q.addEventListener('input', function(){
   query = el.q.value;
   renderList();
-  if (timer) clearTimeout(timer);
-  var kw = query.trim();
-  if (el.go) el.go.classList.toggle('on', kw.length > 0);
-  if (!kw){ return; }
-  timer = setTimeout(function(){ search(kw); }, 600);
+  if (el.go) el.go.classList.toggle('on', query.trim().length > 0);
 });
 
-// 搜索框内右侧按钮：输入后才出现，点击立即搜索（不等防抖）
+// 仅在点击搜索按钮时调用搜索接口
 if (el.go) el.go.addEventListener('click', function(){
   var kw = query.trim();
   if (!kw) return;
-  if (timer) clearTimeout(timer);
   search(kw);
 });
 
