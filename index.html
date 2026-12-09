@@ -88,6 +88,13 @@
   body.busy .search .spin{display:block}
   body.busy .search .go{display:none !important}
   .count{margin-top:6px;font-size:10px;color:var(--muted)}
+  .empty{margin-top:8px;padding:12px;border-radius:8px;background:var(--card);color:var(--muted);font-size:12px}
+  /* 导航被拦时的兜底入口：不给无限转圈，给一个能点的按钮 */
+  .open-fallback{display:none;margin-top:10px;padding:14px;border-radius:10px;
+    background:var(--card);border:1px solid rgba(139,92,246,.35);text-align:center}
+  .open-btn{display:inline-block;padding:10px 22px;border-radius:999px;background:var(--primary);
+    color:#fff;font-size:13px;font-weight:600;text-decoration:none}
+  .open-tip{margin-top:8px;font-size:11px;color:var(--muted);word-break:break-all}
   .item{
     margin-top:6px;padding:12px;border-radius:8px;background:var(--card);
     border:1px solid var(--border);cursor:pointer;
@@ -298,13 +305,22 @@ function escapeHtml(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+function matchHelp(h, kw){
+  if (!kw) return true;
+  if (normalize(h.kw || '').indexOf(kw) > -1) return true;
+  if (normalize(h[lang].t).indexOf(kw) > -1) return true;
+  if (normalize(h[lang].b).indexOf(kw) > -1) return true;
+  return false;
+}
+
 function renderList(){
-  /* 列表始终展示完整清单（搜索不改变下面的列表，只决定是否跳转） */
-  var items = HELP;
+  /* 先在本地 articles 列表里检索，命中多少就展示多少；关键词为空时展示全部 */
+  var kw = normalize(query);
+  var items = kw ? HELP.filter(function(h){ return matchHelp(h, kw); }) : HELP;
   if (!items.length){
-    el.list.innerHTML = '';
-    el.count.textContent = '';
-    el.count.style.display = 'none';
+    setText(el.count, t('count', {n: 0, total: HELP.length}));
+    el.count.style.display = '';
+    el.list.innerHTML = '<div class="empty">No article matches "' + escapeHtml(query.trim()) + '".</div>';
     return;
   }
   setText(el.count, t('count', {n: items.length, total: HELP.length}));
@@ -338,18 +354,81 @@ var IS_BUNDLED = location.protocol === 'file:';
 /* id 只含小写字母/数字/连字符，直接拼进链接即可 */
 function escapeURIComponentId(id){ return String(id).replace(/[^a-z0-9-]/g, ''); }
 
-/* 显式 _self：目标窗口固定为当前页。 */
+/* 当前页打开目标 H5，四级递进，任何一级走通就停：
+   1) 造一个真实 <a> 并 click()——WebView 对"点击式导航"放行率最高，也不会被当弹窗；
+   2) 600ms 仍在原页 → location.assign；
+   3) 1600ms 仍在原页 → 把地址交给宿主，由 Flutter 侧 loadRequest；
+   4) 4500ms 仍在原页 → 收回小圈圈，界面给出可点的"Open page"按钮，绝不无限转圈。 */
+var openTimers = [];
+function clearOpenTimers(){
+  for (var i = 0; i < openTimers.length; i++) clearTimeout(openTimers[i]);
+  openTimers = [];
+}
+
 function openSelf(target){
-  var t = String(target || '');
+  var t = String(target || '').trim();
   if (t.charAt(0) === '#'){
     try { history.replaceState(null, '', t); } catch (e) {}
-    /* 声明目标窗口为 _self（当前页），不新开窗口 */
-    try { var w = window.open('', '_self'); if (w) w.focus(); } catch (e) {}
     return;
   }
   if (!t) return;
-  /* 非锚点地址也强制当页打开 */
-  window.open(t, '_self');
+  var before = location.href;
+  var gone = function(){ return location.href !== before; };
+  clearOpenTimers();
+
+  /* 1) 真实链接点击 */
+  try{
+    var a = document.createElement('a');
+    a.href = t;
+    a.target = '_self';
+    a.rel = 'noopener';
+    a.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ try{ a.parentNode && a.parentNode.removeChild(a); }catch(e){} }, 1200);
+  }catch(e){}
+
+  /* 2) location.assign */
+  openTimers.push(setTimeout(function(){
+    if (gone()) return;
+    try { location.assign(t); }
+    catch (e) { try { location.href = t; } catch (e2) {} }
+  }, 600));
+
+  /* 3) 交给宿主直接加载 */
+  openTimers.push(setTimeout(function(){
+    if (gone()) return;
+    try{
+      if (window.MixaoCache && window.MixaoCache.postMessage){
+        window.MixaoCache.postMessage(JSON.stringify({ type: 'mixao:open', url: t }));
+      }
+    }catch(e){}
+  }, 1600));
+
+  /* 4) 都没成：停转圈 + 手动按钮 */
+  openTimers.push(setTimeout(function(){
+    if (gone()) return;
+    try{ hideLoading(); }catch(e){}
+    showOpenFallback(t);
+  }, 4500));
+}
+
+/* 兜底入口：页面没被带走时，给一个用户可点的真链接 */
+function showOpenFallback(url){
+  try{
+    var box = document.getElementById('openFallback');
+    if (!box){
+      box = document.createElement('div');
+      box.id = 'openFallback';
+      box.className = 'open-fallback';
+      document.body.appendChild(box);
+    }
+    var shown = String(url).replace(/^https?:\/\//i, '');
+    if (shown.length > 46) shown = shown.slice(0, 46) + '…';
+    box.innerHTML = '<a class="open-btn" href="' + escapeHtml(url) + '" rel="noopener">Open page</a>' +
+                    '<div class="open-tip">' + escapeHtml(shown) + '</div>';
+    box.style.display = 'block';
+  }catch(e){}
 }
 
 function openItem(item){
@@ -451,6 +530,7 @@ function openRemoteMatch(m){
    命中远端地址要跳转、或新页面还在加载，都保持显示，直到页面被替换。
    输入框停顿自动搜索不弹（不然每敲一次就闪一下）。 */
 var ldCount = 0;
+var spinT = null;
 /* 只显示搜索框右侧的小圈圈，不再弹全屏遮罩；命中跳转期间保持转圈直到页面被替换 */
 function showLoading(){
   ldCount++;
@@ -460,24 +540,42 @@ function hideLoading(){
   ldCount = Math.max(0, ldCount - 1);
   if (ldCount <= 0) { try{ document.body.classList.remove('busy'); }catch(e){} }
 }
+/* 命中后才起转圈；8 秒内没跳走（被拦或加载失败）就自己收回来，避免一直转 */
+function spinOn(){
+  clearTimeout(spinT);
+  showLoading();
+  spinT = setTimeout(function(){ clearTimeout(spinT); hideLoading(); }, 8000);
+}
+
+var searchSeq = 0;
 
 function doSearch(interactive){
   var kw = normalize(query);
   if (!kw) return;
-  if (interactive) showLoading();
+  /* 新一轮搜索：收起上一轮残留的兜底按钮/计时器 */
+  clearOpenTimers();
+  var fb = document.getElementById('openFallback');
+  if (fb) fb.style.display = 'none';
+  /* 1) 优先检索本地 articles 列表：先过滤列表并展开首个命中，界面立刻有反馈 */
+  query = kw;
+  openId = null;
+  renderList();
+  var hit = firstHit();
+  if (hit) openItem(hit);
+  /* 2) 再请求远端接口。只有接口 200 且带 data 时才转小圈圈；无数据/失败保持原样 */
+  var seq = ++searchSeq;
   var cached = readMatch();
   if (cached && normalize(cached.n) === kw && cached.url){
+    spinOn();
     openRemoteMatch(cached);      /* 命中缓存：不再请求，直接加载 */
     return;
   }
   searchRemote(kw).then(function(m){
-    if (m){ openRemoteMatch(m); return; }   /* 命中：保持 loading，直到新页面出来 */
-    if (interactive) hideLoading();
-    var hit = firstHit();         /* 远端无数据时，回落到原本地帮助检索 */
-    if (hit) openItem(hit);
-  }, function(){
-    if (interactive) hideLoading();
-  });
+    if (seq !== searchSeq) return;  /* 期间又改了关键词，丢弃这次结果 */
+    if (!m) return;                 /* 接口无数据或未命中：不转圈、页面保持 */
+    spinOn();
+    openRemoteMatch(m);
+  }, function(){});
 }
 
 /* 明文内置别名：关键词 → 帮助条目 id。只影响本页内定位，不含任何远端下发地址。 */
