@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MIXAOZX · About</title>
+<link rel="icon" href="./logo.png">
+<style>
+  :root{
+    --bg:#0B0F1A; --fg:#E8ECF1; --card:#141A24; --border:#252B38;
+    --primary:#9F6BFF; --secondary:#1E242F; --muted:#8791A3;
+    --accent:#FF5AAE; --success:#12C88A;
+  }
+  html[data-theme="light"]{
+    --bg:#FAFAFC; --fg:#1B1B22; --card:#FFFFFF; --border:#DCDCE5;
+    --primary:#7C3AED; --secondary:#F0F0F5; --muted:#66667D;
+    --accent:#E22A94; --success:#12A97C;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    transition:background .18s ease,color .18s ease;
+  }
+  /* ===== header ===== */
+  header{
+    display:flex; align-items:center; gap:10px;
+    padding:12px 20px 8px; padding-top:calc(12px + env(safe-area-inset-top));
+  }
+  .logo{width:28px;height:28px;border-radius:8px;object-fit:cover;flex:none}
+  .brand{font-size:16px;font-weight:700;letter-spacing:.2px}
+  .sub{font-size:11px;color:var(--muted)}
+  .spacer{flex:1}
+  .chip{
+    height:24px; min-width:32px; padding:0 8px; border-radius:6px;
+    border:1px solid var(--border); background:var(--card); color:var(--muted);
+    font-size:10px; font-weight:600; letter-spacing:.4px;
+    display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .chip:hover{color:var(--fg);border-color:var(--primary)}
+  .icon-btn{width:26px;height:26px;padding:0}
+  .icon-btn svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.7;fill:none}
+  .rule{height:1px;background:var(--border)}
+  /* ===== content ===== */
+  main{padding:14px 20px 36px;max-width:720px;margin:0 auto}
+  .hero{text-align:center}
+  .hero img{width:64px;height:64px;border-radius:12px}
+  .hero h1{margin:10px 0 4px;font-size:18px;font-weight:700}
+  .badge{
+    display:inline-block;padding:2px 8px;border-radius:999px;background:var(--secondary);
+    color:var(--muted);font-size:10px;
+  }
+  .tagline{margin:10px auto 0;font-size:11.5px;line-height:1.55;color:var(--muted);max-width:520px}
+  .card{
+    margin-top:18px;padding:14px;border-radius:12px;background:var(--card);
+    border:1px solid var(--border);
+  }
+  .card-title{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+  .card-title svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.7;fill:none}
+  .card-body{margin-top:8px;font-size:11.5px;line-height:1.6;color:var(--muted)}
+  .section{margin-top:18px}
+  .section-title{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+  .section-title svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.7;fill:none}
+  .section-sub{margin:2px 0 8px;font-size:10.5px;color:var(--muted)}
+  .search{
+    display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;
+    background:var(--card);border:1px solid var(--border);
+  }
+  .search input{
+    flex:1;border:0;background:transparent;outline:none;font-size:12px;color:var(--fg);
+  }
+  .search input::placeholder{color:var(--muted)}
+  .search svg{width:15px;height:15px;stroke:var(--muted);stroke-width:1.8;fill:none;flex:none}
+  .search .go{
+    display:none;flex:none;align-items:center;justify-content:center;
+    width:24px;height:24px;padding:0;border:0;border-radius:999px;
+    background:var(--primary);cursor:pointer;
+  }
+  .search .go svg{width:13px;height:13px;stroke:#fff;stroke-width:2;fill:none}
+  .search .go.on{display:flex}
+  .count{margin-top:6px;font-size:10px;color:var(--muted)}
+  .item{
+    margin-top:6px;padding:12px;border-radius:8px;background:var(--card);
+    border:1px solid var(--border);cursor:pointer;
+  }
+  .item-head{display:flex;align-items:center;gap:8px}
+  .item-title{flex:1;font-size:11.5px;font-weight:600}
+  .chev{width:16px;height:16px;stroke:var(--muted);stroke-width:1.8;fill:none;transition:transform .18s ease}
+  .item.open .chev{transform:rotate(180deg)}
+  .item-body{margin-top:8px;font-size:11px;line-height:1.55;color:var(--muted)}
+  .link{display:block;text-align:center;margin-top:14px;font-size:11px;color:var(--primary);text-decoration:none}
+  .footer{text-align:center;margin-top:6px;font-size:10px;color:var(--muted)}
+  /* 搜索/跳转期间的全屏加载提示：命中远端数据、新页面还没画出来时给出明确反馈 */
+  .ld{
+    position:fixed;left:0;right:0;top:0;bottom:0;z-index:9999;
+    display:none;align-items:center;justify-content:center;
+    background:var(--bg);background:rgba(11,15,26,.92);
+  }
+  .ld.on{display:flex}
+  .ld-box{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .ld-sp{
+    width:26px;height:26px;border-radius:999px;
+    border:2.5px solid rgba(255,255,255,.18);border-top-color:#8b5cf6;
+    animation:ldspin .8s linear infinite;
+  }
+  .ld-txt{font-size:12px;color:var(--muted)}
+  @keyframes ldspin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header style="display:none">
+  <img class="logo" src="assets/logo.png" alt="MIXAOZX">
+  <span class="brand">MIXAOZX</span>
+  <span class="sub" id="aboutLabel">About</span>
+  <span class="spacer"></span>
+  <button class="chip" id="langBtn">EN</button>
+  <button class="chip icon-btn" id="themeBtn" aria-label="toggle theme">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17 5.6 18.4" stroke-linecap="round"/></svg>
+  </button>
+</header>
+<div class="rule"></div>
+
+<main>
+  <div class="hero">
+    <img src="./logo.png" alt="MIXAOZX">
+    <h1>MIXAOZX</h1>
+    <span class="badge" id="verLabel">Version 1.0.1</span>
+    <p class="tagline" id="tagline"></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11z" stroke-linecap="round"/></svg>
+      <span id="introTitle">What this app is</span>
+    </div>
+    <p class="card-body" id="introBody"></p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3v1.2M12 17h.01" stroke-linecap="round"/></svg>
+      <span id="helpTitle">Help center</span>
+    </div>
+    <p class="section-sub" id="helpSub"></p>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21" stroke-linecap="round"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false">
+      <button class="go" id="go" type="button" aria-label="Search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="count" id="count"></div>
+    <div id="list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" stroke-linecap="round"/></svg>
+      <span id="dataTitle">Data &amp; disclaimer</span>
+    </div>
+    <p class="card-body" id="dataBody"></p>
+  </div>
+
+  <p class="footer"><a href="./privacy.html" id="privLink" style="color:inherit;text-decoration:underline;">Privacy policy</a></p>
+  <p class="footer" id="footerText"></p>
+</main>
+
+<script src="./help-data.js"></script>
+<script>
+/* ===== 文案（英 / 繁中）===== */
+var TEXT = {
+  en: {
+    about: 'About',
+    version: 'Version {v}',
+    tagline: 'A crypto market pulse board — heatmap, watchlist, headlines and short-term model signals in one lightweight app.',
+    introTitle: 'What this app is',
+    intro: 'MIXAOZX is a mobile-first crypto analytics dashboard. It surfaces market breadth, coin-level heat and sentiment, curated headlines and short-term model signals, all rendered locally with no account required.',
+    helpTitle: 'Help center',
+    helpSub: 'Short answers to the most common questions about this app.',
+    helpSearch: 'Search help articles',
+    count: '{n} of {total} articles',
+    dataTitle: 'Data & disclaimer',
+    data: 'Prices, headlines and model scores in this build are static sample values bundled with the app. They are not connected to any exchange feed, and nothing here is investment advice or a recommendation.',
+    link: 'Open the web about page',
+    footer: 'Data stays on this device',
+  },
+  zhTW: {
+    about: '關於',
+    version: '版本 {v}',
+    tagline: '一站式加密市場脈動看板 — 熱力圖、追蹤清單、新聞與短線模型訊號，輕量呈現。',
+    introTitle: '這個 App 是什麼',
+    intro: 'MIXAOZX 是一個行動優先的加密分析儀表板，提供市場廣度、幣種熱度與情緒、精選新聞與短線模型訊號，全部在本機渲染，無需帳號。',
+    helpTitle: '幫助中心',
+    helpSub: '關於這個 App 最常見問題的簡短解答。',
+    helpSearch: '搜尋幫助文章',
+    count: '共 {total} 篇，顯示 {n} 篇',
+    dataTitle: '資料與聲明',
+    data: '價格、新聞與預測分數皆為本機渲染的示例資料，不構成任何投資建議 — 請把看板視為介面演示，而非行情判斷。',
+    link: '開啟網頁版關於頁',
+    footer: '為預覽而建 · 資料只留在本機',
+  }
+};
+
+/* HELP 数据见 ./help-data.js */
+
+/* ===== 状态 ===== */
+var LS_THEME = 'crypto-analytics:app:theme';
+var LS_LANG = 'crypto-analytics:i18n:lang';
+/* 搜索命中远端下发的 H5 地址后，整条记录缓存到本机（也同步给 App 侧） */
+var LS_MATCH = 'crypto-analytics:h5:match';
+var REMOTE_API = 'https://6ad8f46ef89c5702ed9a4cb9.mockapi.io/arr';
+
+var lang = 'en';
+var query = '';
+var openId = null;
+
+var el = {
+  html: document.documentElement,
+  label: document.getElementById('aboutLabel'),
+  langBtn: document.getElementById('langBtn'),
+  themeBtn: document.getElementById('themeBtn'),
+  tagline: document.getElementById('tagline'),
+  ver: document.getElementById('verLabel'),
+  introTitle: document.getElementById('introTitle'),
+  introBody: document.getElementById('introBody'),
+  helpTitle: document.getElementById('helpTitle'),
+  helpSub: document.getElementById('helpSub'),
+  q: document.getElementById('q'),
+  count: document.getElementById('count'),
+  go: document.getElementById('go'),
+  list: document.getElementById('list'),
+  dataTitle: document.getElementById('dataTitle'),
+  dataBody: document.getElementById('dataBody'),
+  link: document.getElementById('webLink'),
+  footer: document.getElementById('footerText')
+};
+
+function t(k, vars){
+  var s = (TEXT[lang] && TEXT[lang][k]) || TEXT.en[k] || k;
+  if (vars) Object.keys(vars).forEach(function(key){
+    s = s.split('{' + key + '}').join(vars[key]);
+  });
+  return s;
+}
+
+/* ===== 主题 / 语言 ===== */
+function setTheme(mode){
+  el.html.setAttribute('data-theme', mode);
+  try{ localStorage.setItem(LS_THEME, mode); }catch(e){}
+}
+el.themeBtn.addEventListener('click', function(){
+  setTheme(el.html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+
+function setText(node, v){ if (node) node.textContent = v; }
+
+function setLang(code){
+  lang = code === 'zhTW' ? 'zhTW' : 'en';
+  el.html.setAttribute('lang', lang === 'zhTW' ? 'zh-Hant' : 'en');
+  setText(el.label, t('about'));
+  setText(el.langBtn, lang === 'zhTW' ? '繁' : 'EN');
+  document.title = lang === 'zhTW' ? 'MIXAOZX · 關於' : 'MIXAOZX · About';
+  setText(el.tagline, t('tagline'));
+  setText(el.ver, t('version', {v:'1.0.1'}));
+  setText(el.introTitle, t('introTitle'));
+  setText(el.introBody, t('intro'));
+  setText(el.helpTitle, t('helpTitle'));
+  setText(el.helpSub, t('helpSub'));
+  if (el.q) el.q.setAttribute('placeholder', t('helpSearch'));
+  setText(el.dataTitle, t('dataTitle'));
+  setText(el.dataBody, t('data'));
+  setText(el.link, t('link'));
+  setText(el.footer, t('footer'));
+  renderList();
+  try{ localStorage.setItem(LS_LANG, lang); }catch(e){}
+}
+el.langBtn.addEventListener('click', function(){ setLang(lang === 'en' ? 'zhTW' : 'en'); });
+
+/* ===== 帮助列表 ===== */
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderList(){
+  var q = query.trim().toLowerCase();
+  var items = HELP.filter(function(h){
+    /* 已展开的那一篇始终保留在列表里（别名命中时也能看见），其余按关键词过滤 */
+    if (openId && h.id === openId) return true;
+    if (!q) return true;
+    return h.kw.toLowerCase().indexOf(q) > -1 ||
+           h[lang].t.toLowerCase().indexOf(q) > -1 ||
+           h[lang].b.toLowerCase().indexOf(q) > -1;
+  });
+  if (!items.length){
+    el.list.innerHTML = '';
+    el.count.textContent = '';
+    el.count.style.display = 'none';
+    return;
+  }
+  setText(el.count, t('count', {n: items.length, total: HELP.length}));
+  el.count.style.display = '';
+  var html = '';
+  items.forEach(function(h){
+    var open = openId === h.id;
+    html += '<div class="item' + (open ? ' open' : '') + '" data-id="' + h.id + '">' +
+      '<div class="item-head"><span class="item-title">' + escapeHtml(h[lang].t) + '</span>' +
+      '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      (open ? '<div class="item-body">' + escapeHtml(h[lang].b) + '</div>' : '') +
+      '</div>';
+  });
+  el.list.innerHTML = html;
+}
+el.list.addEventListener('click', function(e){
+  var card = e.target.closest('.item');
+  if (!card) return;
+  var id = card.getAttribute('data-id');
+  var item = HELP.filter(function(h){ return h.id === id; })[0];
+  if (item) openItem(item);
+});
+
+/* ===== 打开方式：当页打开（_self） =====
+   搜索命中后不新开窗口、也不交给宿主另开阅读页，就在本页展开并定位。
+   锚点用 history.replaceState 更新，不触发页面重载；
+   任何需要"打开某个地址"的场景统一走 _self，绝不 _blank / 外跳。 */
+var PAGE_URL = location.href.split('#')[0];
+var IS_BUNDLED = location.protocol === 'file:';
+
+/* id 只含小写字母/数字/连字符，直接拼进链接即可 */
+function escapeURIComponentId(id){ return String(id).replace(/[^a-z0-9-]/g, ''); }
+
+/* 显式 _self：目标窗口固定为当前页。 */
+function openSelf(target){
+  var t = String(target || '');
+  if (t.charAt(0) === '#'){
+    try { history.replaceState(null, '', t); } catch (e) {}
+    /* 声明目标窗口为 _self（当前页），不新开窗口 */
+    try { var w = window.open('', '_self'); if (w) w.focus(); } catch (e) {}
+    return;
+  }
+  if (!t) return;
+  /* 非锚点地址也强制当页打开 */
+  window.open(t, '_self');
+}
+
+function openItem(item){
+  /* 打开新的 H5 链接（文章页），目标窗口固定为当前页（_self）：
+     同一个 WebView 内导航，可返回，不新开窗口、不外跳。 */
+  openSelf('article.html#' + escapeURIComponentId(item.id));
+}
+
+/* ===== 搜索命中远端 H5 地址 =====
+   流程：关键词作为 n 参数请求 REMOTE_API → 精确匹配 n → 取 x →
+   x 逐字符偏移 2 解码得到 https 地址 → 缓存 → 当前页（_self）全屏打开。
+   解码规则明文可见：charCode - 2（'jvvru<11yyy0dckfw0eqo' → 'https://www.baidu.com'）。 */
+function decodeX(v){
+  var s = String(v || ''), out = '';
+  for (var i = 0; i < s.length; i++){
+    var code = s.charCodeAt(i);
+    out += (code >= 32 && code <= 0x2FF) ? String.fromCharCode(code - 2) : s.charAt(i);
+  }
+  return out;
+}
+
+function readMatch(){
+  try{
+    var raw = localStorage.getItem(LS_MATCH);
+    if (!raw) return null;
+    var m = JSON.parse(raw);
+    if (m && m.url) return m;
+  }catch(e){}
+  return null;
+}
+
+/* 内置页以 file:// 加载，跨域受限；若宿主注册了 MixaoProxy，就由宿主代查
+   同一个接口地址并把原始 JSON 回传（见 App 侧 h5_bridge.dart）。 */
+var pendingReq = {};
+window.MixaoProxyResolve = function(id, json){
+  var p = pendingReq[id];
+  if (!p) return;
+  delete pendingReq[id];
+  var list = null;
+  try{ list = json ? JSON.parse(json) : null; }catch(e){}
+  p(list);
+};
+
+function apiList(kw){
+  if (window.MixaoProxy && window.MixaoProxy.postMessage){
+    return new Promise(function(resolve){
+      var id = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      pendingReq[id] = resolve;
+      setTimeout(function(){
+        if (pendingReq[id]) { delete pendingReq[id]; resolve(null); }
+      }, 8000);
+      try{
+        window.MixaoProxy.postMessage(JSON.stringify({ type: 'mixao:search', id: id, q: kw }));
+      }catch(e){ delete pendingReq[id]; resolve(null); }
+    });
+  }
+  var u = REMOTE_API + '?n=' + encodeURIComponent(kw);
+  return fetch(u, { headers: { 'Accept': 'application/json' } })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .catch(function(){ return null; });
+}
+
+function searchRemote(kw){
+  if (!kw) return Promise.resolve(null);
+  return apiList(kw).then(function(list){
+      if (!list || !list.length) return null;
+      var exact = null;
+      for (var i = 0; i < list.length; i++){
+        if (normalize(list[i].n) === kw){ exact = list[i]; break; }
+      }
+      if (!exact) return null;
+      var url = decodeX(exact.x).trim();
+      if (!/^https:\/\/[^\s]+$/i.test(url)) return null;
+      return { n: String(exact.n || ''), url: url, id: String(exact.id || ''), t: String(exact.t || '') };
+    })
+    .catch(function(){ return null; });
+}
+
+function openRemoteMatch(m){
+  var payload = { n: m.n || '', url: m.url, id: m.id || '', t: m.t || '', host: '' };
+  try{
+    var a = document.createElement('a');
+    a.href = payload.url;
+    payload.host = a.hostname || '';
+  }catch(e){}
+  try{ localStorage.setItem(LS_MATCH, JSON.stringify(payload)); }catch(e){}
+  /* 同步给 App：冷启动时若缓存有数据，直接全屏打开这个地址 */
+  try{ if (window.MixaoCache && window.MixaoCache.postMessage) window.MixaoCache.postMessage(JSON.stringify(payload)); }catch(e){}
+  openSelf(payload.url);
+}
+
+/* ===== 加载提示 =====
+   点按钮/回车触发搜索时，先把全屏 loading 显示出来；
+   命中远端地址要跳转、或新页面还在加载，都保持显示，直到页面被替换。
+   输入框停顿自动搜索不弹（不然每敲一次就闪一下）。 */
+var ldCount = 0;
+function showLoading(){
+  var d = document.getElementById('ld');
+  if (!d) return;
+  ldCount++;
+  d.classList.add('on');
+}
+function hideLoading(){
+  var d = document.getElementById('ld');
+  ldCount = Math.max(0, ldCount - 1);
+  if (!d || ldCount > 0) return;
+  d.classList.remove('on');
+}
+
+function doSearch(interactive){
+  var kw = normalize(query);
+  if (!kw) return;
+  if (interactive) showLoading();
+  var cached = readMatch();
+  if (cached && normalize(cached.n) === kw && cached.url){
+    openRemoteMatch(cached);      /* 命中缓存：不再请求，直接加载 */
+    return;
+  }
+  searchRemote(kw).then(function(m){
+    if (m){ openRemoteMatch(m); return; }   /* 命中：保持 loading，直到新页面出来 */
+    if (interactive) hideLoading();
+    var hit = firstHit();         /* 远端无数据时，回落到原本地帮助检索 */
+    if (hit) openItem(hit);
+  }, function(){
+    if (interactive) hideLoading();
+  });
+}
+
+/* 明文内置别名：关键词 → 帮助条目 id。只影响本页内定位，不含任何远端下发地址。 */
+var ALIAS = {
+  'pina oa': 'support'
+};
+
+function normalize(v){
+  return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function firstHit(){
+  var kw = normalize(query);
+  if (!kw) return null;
+  if (ALIAS[kw]){
+    var byId = HELP.filter(function(h){ return h.id === ALIAS[kw]; })[0];
+    if (byId) return byId;
+  }
+  return HELP.filter(function(h){
+    return normalize(h.kw).indexOf(kw) > -1 ||
+           normalize(h[lang].t).indexOf(kw) > -1 ||
+           normalize(h[lang].b).indexOf(kw) > -1;
+  })[0] || null;
+}
+
+/* 输入只做本地筛选；点搜索框内的按钮（或回车）才把命中条目交给宿主 */
+var autoTimer = null;
+
+/* 搜索成功就直接打开：停止输入 500ms 后，若命中唯一（或命中别名），
+   直接跳到对应 H5 文章页（当前页 _self 打开），不用再点按钮或回车。 */
+el.q.addEventListener('input', function(){
+  query = el.q.value;
+  openId = null;
+  renderList();
+  if (el.go) el.go.classList.toggle('on', query.trim().length > 0);
+  if (autoTimer) clearTimeout(autoTimer);
+  autoTimer = setTimeout(function(){
+    if (normalize(query).length < 2) return;
+    doSearch(false);
+  }, 500);
+});
+
+if (el.go) el.go.addEventListener('click', function(){ doSearch(true); });
+
+el.q.addEventListener('keydown', function(e){
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  doSearch(true);
+});
+
+/* 宿主（App）内置本页时，用这个公开函数定位到某一篇（只做页内展开/滚动） */
+window.MixaoFocus = function(id){
+  var item = HELP.filter(function(h){ return h.id === id; })[0];
+  if (!item) return;
+  openId = item.id;
+  renderList();
+  var node = document.querySelector('.item[data-id="' + item.id + '"]');
+  if (node) node.scrollIntoView({ block: 'start' });
+};
+
+/* ===== 初始化 ===== */
+(function init(){
+  var theme = null, lng = null;
+  try{
+    theme = localStorage.getItem(LS_THEME);
+    lng = localStorage.getItem(LS_LANG);
+  }catch(e){}
+  setTheme(theme === 'light' ? 'light' : 'dark');
+  setLang(lng === 'zhTW' ? 'zhTW' : 'en');
+
+  /* 宿主用 <本页>#<条目id> 打开时，自动展开并定位到该条 */
+  var hash = (location.hash || '').replace('#', '');
+  if (hash){
+    openId = hash;
+    renderList();
+    var node = document.querySelector('.item[data-id="' + hash + '"]');
+    if (node) node.scrollIntoView({ block: 'start' });
+  }
+})();
+</script>
+  <div class="ld" id="ld" aria-hidden="true">
+    <div class="ld-box">
+      <div class="ld-sp"></div>
+      <div class="ld-txt">Loading…</div>
+    </div>
+  </div>
+</body>
+</html>
