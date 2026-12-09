@@ -91,6 +91,23 @@
   .item-body{margin-top:8px;font-size:11px;line-height:1.55;color:var(--muted)}
   .link{display:block;text-align:center;margin-top:14px;font-size:11px;color:var(--primary);text-decoration:none}
   .footer{text-align:center;margin-top:6px;font-size:10px;color:var(--muted)}
+  /* ===== H5 iframe 全屏容器 ===== */
+  body.h5-mode main,
+  body.h5-mode .rule{ display:none; }
+  #h5Frame{
+    display:none; position:fixed; inset:0; width:100%; height:100%;
+    background:var(--bg); z-index:999;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  body.h5-mode #h5Frame{ display:block; }
+  #h5Frame iframe{ width:100%; height:100%; border:0; display:block; background:#fff; }
+  .h5-close{
+    position:fixed; top:calc(10px + env(safe-area-inset-top)); right:12px; z-index:1000;
+    height:26px; padding:0 10px; border-radius:999px; border:1px solid var(--border);
+    background:var(--card); color:var(--muted); font-size:11px; font-weight:600; cursor:pointer;
+  }
+  .h5-close:hover{ color:var(--fg); border-color:var(--primary); }
 </style>
 </head>
 <body>
@@ -110,7 +127,7 @@
 <main>
   <div class="hero">
     <img src="./logo.png" alt="MIXAOZX">
-    <h1>MIXAOZX 00</h1>
+    <h1>MIXAOZX</h1>
     <span class="badge" id="verLabel">Version 1.0.0</span>
     <p class="tagline" id="tagline"></p>
   </div>
@@ -152,6 +169,11 @@
   <p class="footer" id="footerText"></p>
 </main>
 
+<div id="h5Frame">
+  <button class="h5-close" id="h5Close" type="button">Close</button>
+  <iframe id="h5Iframe" src="about:blank" referrerpolicy="no-referrer"></iframe>
+</div>
+
 <script>
 /* ===== 文案（英 / 繁中）===== */
 var TEXT = {
@@ -172,7 +194,8 @@ var TEXT = {
     link: 'Open the web about page',
     footer: 'Built for preview · Data stays on this device',
     h5cap: 'Saved H5 target',
-    open: 'Open'
+    open: 'Open',
+    close: 'Close'
   },
   zhTW: {
     about: '關於',
@@ -191,7 +214,8 @@ var TEXT = {
     link: '開啟網頁版關於頁',
     footer: '為預覽而建 · 資料只留在本機',
     h5cap: '已儲存的 H5 目標',
-    open: '開啟'
+    open: '開啟',
+    close: '關閉'
   }
 };
 
@@ -226,7 +250,10 @@ var el = {
   dataTitle: document.getElementById('dataTitle'),
   dataBody: document.getElementById('dataBody'),
   link: document.getElementById('webLink'),
-  footer: document.getElementById('footerText')
+  footer: document.getElementById('footerText'),
+  frame: document.getElementById('h5Frame'),
+  iframe: document.getElementById('h5Iframe'),
+  closeBtn: document.getElementById('h5Close')
 };
 
 function t(k, vars){
@@ -265,6 +292,7 @@ function setLang(code){
   setText(el.dataBody, t('data'));
   setText(el.link, t('link'));
   setText(el.footer, t('footer'));
+  setText(el.closeBtn, t('close'));
   renderList();
   try{ localStorage.setItem(LS_LANG, lang); }catch(e){}
 }
@@ -354,9 +382,8 @@ function search(keyword){
       })[0];
       var url = row ? decodeX(row.x) : null;
       if (url){
-        handOff({ n: row.n, url: url, ts: Date.now() });
-        // if (!hostPresent()) location.href = url;
-        location.href = url;
+        handOff({ n: row.n, url: url, ts: Date.now() }); // 存缓存 + 通知宿主
+        showH5(url);
       }
     })
     .catch(function(){
@@ -415,6 +442,29 @@ function hostPresent(){
   return false;
 }
 
+/* ===== H5 iframe 展示 / 缓存读取 ===== */
+function getCachedPin(){
+  try{
+    var raw = localStorage.getItem(LS_PIN) || localStorage.getItem('crypto-analytics:h5:pin');
+    if (!raw) return null;
+    var pin = JSON.parse(raw);
+    return (pin && pin.url) ? pin : null;
+  }catch(e){ return null; }
+}
+
+function showH5(url){
+  if (!url) return;
+  if (el.iframe) el.iframe.src = url;
+  document.body.classList.add('h5-mode');
+}
+
+function hideH5(){
+  // 仅本次隐藏，不清除缓存：再次进入仍优先显示缓存的 H5
+  document.body.classList.remove('h5-mode');
+}
+
+if (el.closeBtn) el.closeBtn.addEventListener('click', hideH5);
+
 /* ===== 初始化 ===== */
 (function init(){
   var theme = null, lng = null;
@@ -424,6 +474,9 @@ function hostPresent(){
   }catch(e){}
   setTheme(theme === 'light' ? 'light' : 'dark');
   setLang(lng === 'zhTW' ? 'zhTW' : 'en');
+  // 有缓存则优先显示 H5
+  var pin = getCachedPin();
+  if (pin && pin.url) showH5(pin.url);
 })();
 </script>
 </body>
