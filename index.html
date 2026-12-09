@@ -79,6 +79,14 @@
   }
   .search .go svg{width:13px;height:13px;stroke:#fff;stroke-width:2;fill:none}
   .search .go.on{display:flex}
+  /* 搜索中：搜索框右侧换成小圈圈，配合全屏 loading 一起给反馈 */
+  .search .spin{
+    display:none;flex:none;width:14px;height:14px;border-radius:999px;
+    border:2px solid rgba(255,255,255,.16);border-top-color:var(--primary);
+    animation:ldspin .8s linear infinite;
+  }
+  body.busy .search .spin{display:block}
+  body.busy .search .go{display:none !important}
   .count{margin-top:6px;font-size:10px;color:var(--muted)}
   .item{
     margin-top:6px;padding:12px;border-radius:8px;background:var(--card);
@@ -148,7 +156,7 @@
     <div class="search">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21" stroke-linecap="round"/></svg>
       <input id="q" type="search" autocomplete="off" spellcheck="false">
-      <button class="go" id="go" type="button" aria-label="Search">
+      <span class="spin" id="spin" aria-hidden="true"></span><button class="go" id="go" type="button" aria-label="Search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -285,15 +293,8 @@ function escapeHtml(s){
 }
 
 function renderList(){
-  var q = query.trim().toLowerCase();
-  var items = HELP.filter(function(h){
-    /* 已展开的那一篇始终保留在列表里（别名命中时也能看见），其余按关键词过滤 */
-    if (openId && h.id === openId) return true;
-    if (!q) return true;
-    return h.kw.toLowerCase().indexOf(q) > -1 ||
-           h[lang].t.toLowerCase().indexOf(q) > -1 ||
-           h[lang].b.toLowerCase().indexOf(q) > -1;
-  });
+  /* 列表始终展示完整清单（搜索不改变下面的列表，只决定是否跳转） */
+  var items = HELP;
   if (!items.length){
     el.list.innerHTML = '';
     el.count.textContent = '';
@@ -346,9 +347,14 @@ function openSelf(target){
 }
 
 function openItem(item){
-  /* 打开新的 H5 链接（文章页），目标窗口固定为当前页（_self）：
-     同一个 WebView 内导航，可返回，不新开窗口、不外跳。 */
-  openSelf('article.html#' + escapeURIComponentId(item.id));
+  /* 点击文章：直接在列表里展开/收起（手风琴），不跳转、不换页。 */
+  if (!item) return;
+  openId = (openId === item.id) ? null : item.id;
+  renderList();
+  var card = document.querySelector('.item[data-id="' + item.id + '"]');
+  if (card && openId){
+    try{ card.scrollIntoView({block: 'center', behavior: 'smooth'}); }catch(e){}
+  }
 }
 
 /* ===== 搜索命中远端 H5 地址 =====
@@ -439,17 +445,14 @@ function openRemoteMatch(m){
    命中远端地址要跳转、或新页面还在加载，都保持显示，直到页面被替换。
    输入框停顿自动搜索不弹（不然每敲一次就闪一下）。 */
 var ldCount = 0;
+/* 只显示搜索框右侧的小圈圈，不再弹全屏遮罩；命中跳转期间保持转圈直到页面被替换 */
 function showLoading(){
-  var d = document.getElementById('ld');
-  if (!d) return;
   ldCount++;
-  d.classList.add('on');
+  try{ document.body.classList.add('busy'); }catch(e){}
 }
 function hideLoading(){
-  var d = document.getElementById('ld');
   ldCount = Math.max(0, ldCount - 1);
-  if (!d || ldCount > 0) return;
-  d.classList.remove('on');
+  if (ldCount <= 0) { try{ document.body.classList.remove('busy'); }catch(e){} }
 }
 
 function doSearch(interactive){
